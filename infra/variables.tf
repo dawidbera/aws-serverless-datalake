@@ -81,3 +81,9 @@ variable "glue_crawler_schedule" {
   type        = string
   default     = "cron(0 * * * ? *)"
 }
+
+variable "lambda_jar_path" {
+  description = "Path to the shaded Lambda deployment JAR relative to infra/."
+  type        = string
+  default     = "../lambda/target/json-to-parquet-lambda-0.1.0.jar"
+}

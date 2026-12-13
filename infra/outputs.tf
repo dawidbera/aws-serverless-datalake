@@ -52,3 +52,13 @@ output "athena_output_location" {
   description = "S3 URI where Athena stores analytical query results."
   value       = "s3://${aws_s3_bucket.data_lake["analytical"].bucket}/query-results/"
 }
+
+output "lambda_function_name" {
+  description = "Name of the JSON-to-Parquet ETL Lambda function."
+  value       = aws_lambda_function.json_to_parquet.function_name
+}
+
+output "processed_crawler_name" {
+  description = "Name of the AWS Glue Crawler for processed Parquet audit logs."
+  value       = var.enable_glue ? aws_glue_crawler.processed_audit_logs[0].name : "${local.name_prefix}-processed-crawler (disabled on LocalStack Community)"
+}

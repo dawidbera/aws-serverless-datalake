@@ -1,0 +1,23 @@
+{
+  "type": "record",
+  "name": "AuditEventRecord",
+  "namespace": "com.datalake.etl.avro",
+  "doc": "Avro schema for partitioned audit events with backward-compatible optional evolved fields.",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "timestamp", "type": "string"},
+    {"name": "user_id", "type": "string"},
+    {"name": "action", "type": "string"},
+    {"name": "resource", "type": "string"},
+    {"name": "status", "type": "string"},
+    {"name": "schema_version", "type": ["null", "string"], "default": null},
+    {"name": "correlation_id", "type": ["null", "string"], "default": null},
+    {"name": "source_ip", "type": ["null", "string"], "default": null},
+    {"name": "duration_ms", "type": ["null", "long"], "default": null},
+    {
+      "name": "metadata",
+      "type": {"type": "map", "values": "string"},
+      "default": {}
+    }
+  ]
+}

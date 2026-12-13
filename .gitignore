@@ -19,6 +19,7 @@ override.tf.json
 
 # Java / Maven
 backend/target/
+lambda/target/
 *.jar
 *.war
 *.ear
