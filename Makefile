@@ -29,6 +29,11 @@ tf-destroy:
 lint:
 	terraform -chdir=$(INFRA_DIR) fmt -check -recursive
 	terraform -chdir=$(INFRA_DIR) validate
+	bash -n scripts/verify_pipeline.sh
+	bash -n scripts/register_glue_tables.sh
 
 test: lint
-	@echo "Infrastructure checks passed."
+	mvn -f backend/pom.xml test
+	mvn -f lambda/pom.xml test
+	python3 -m unittest discover -s analytics/tests -v
+	python3 analytics/run_queries.py --dry-run
