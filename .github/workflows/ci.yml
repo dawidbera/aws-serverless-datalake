@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  terraform-and-scripts:
+    name: Terraform Validate & Shell Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.0"
+
+      - name: Terraform format and validate
+        run: |
+          terraform -chdir=infra init -backend=false
+          terraform -chdir=infra fmt -check -recursive
+          terraform -chdir=infra validate
+
+      - name: Shell script syntax check
+        run: |
+          bash -n scripts/verify_pipeline.sh
+          bash -n scripts/register_glue_tables.sh
+
+  java-backend:
+    name: Spring Boot Audit Logger
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build and test backend
+        run: mvn -f backend/pom.xml clean test
+
+      - name: Package backend artifact
+        run: mvn -f backend/pom.xml package -DskipTests
+
+  java-lambda:
+    name: Java Lambda Parquet ETL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Test and package Lambda Parquet ETL
+        run: mvn -f lambda/pom.xml clean test package
+
+  python-analytics:
+    name: Athena SQL & Python Analytics
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install analytics dependencies
+        run: pip install -r analytics/requirements.txt
+
+      - name: Run Python analytics unit tests and SQL dry-run
+        run: |
+          python3 -m unittest discover -s analytics/tests -v
+          python3 analytics/run_queries.py --dry-run
