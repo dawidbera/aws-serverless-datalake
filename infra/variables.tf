@@ -57,3 +57,27 @@ variable "analytical_expiration_days" {
   type        = number
   default     = 30
 }
+
+variable "enable_glue" {
+  description = "Provision AWS Glue Data Catalog database and Crawler (set false on LocalStack Community where Glue is Pro-only)."
+  type        = bool
+  default     = true
+}
+
+variable "enable_athena" {
+  description = "Provision AWS Athena workgroup (set false on LocalStack Community where Athena is Pro-only)."
+  type        = bool
+  default     = true
+}
+
+variable "glue_database_name" {
+  description = "Name of the AWS Glue Data Catalog database."
+  type        = string
+  default     = "audit_analytics_db"
+}
+
+variable "glue_crawler_schedule" {
+  description = "Cron schedule expression for the Glue Crawler scanning raw audit logs."
+  type        = string
+  default     = "cron(0 * * * ? *)"
+}
