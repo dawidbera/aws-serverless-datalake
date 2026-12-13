@@ -1,0 +1,6 @@
+project_prefix      = "audit-datalake"
+environment         = "dev"
+aws_region          = "us-east-1"
+use_localstack      = true
+localstack_endpoint = "http://localhost:4566"
+s3_force_destroy    = true

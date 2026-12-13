@@ -1,0 +1,29 @@
+services:
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: datalake-localstack
+    ports:
+      # LocalStack Edge gateway port for all emulated AWS services
+      - "4566:4566"
+    environment:
+      # Enable services required for Data Lake ingestion, catalog, ETL, and analytics
+      - SERVICES=s3,glue,iam,lambda,logs,sts,athena
+      - DEBUG=0
+      - AWS_DEFAULT_REGION=us-east-1
+      # Persist state across container restarts when PERSISTENCE=1
+      - PERSISTENCE=1
+      # Mount Docker socket so LocalStack Lambda executes sibling containers
+      - LAMBDA_EXECUTOR=docker-reuse
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - localstack_data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  localstack_data:
