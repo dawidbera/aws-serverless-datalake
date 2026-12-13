@@ -1,0 +1,28 @@
+server:
+  # Default to 8085 locally to avoid colliding with common 8080 cluster proxies
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: audit-logger
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+datalake:
+  s3:
+    # Target Raw Data Lake S3 bucket provisioned by Terraform
+    raw-bucket: ${S3_RAW_BUCKET:audit-datalake-dev-data-lake-raw}
+    # Base prefix matching Glue Crawler target path
+    prefix: ${S3_RAW_PREFIX:audit-logs}
+    region: ${AWS_REGION:us-east-1}
+    # LocalStack override: set to empty/unset when running against real AWS S3
+    endpoint: ${AWS_ENDPOINT_URL:http://localhost:4566}
+    # Path-style access is required for LocalStack S3; set false for standard AWS virtual-hosted URLs
+    path-style-access: ${S3_PATH_STYLE_ACCESS:true}
+    # Static credentials are used for LocalStack; on AWS prefer IAM instance/task roles
+    access-key: ${AWS_ACCESS_KEY_ID:test}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:test}
