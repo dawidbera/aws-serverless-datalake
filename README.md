@@ -9,11 +9,6 @@ A multi-tier serverless Data Lake and analytics platform built with Terraform, A
 
 ![Serverless Data Lake & Analytics Demo](docs/assets/demo.gif)
 
-Regenerate the terminal demo from `project/`:
-
-```bash
-vhs docs/vhs/demo.tape
-```
 
 ## Architecture
 
